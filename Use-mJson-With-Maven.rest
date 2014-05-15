@@ -1,11 +1,11 @@
-== mJson Maven Artifact ==
+====
+mJson Maven Artifact
+====
 
-mJson is available on the Maven Central repository with the following coordinates:
+mJson is available on the Maven Central repository with the following coordinates::
 
-{{{
 <dependency>
     <groupId>org.sharegov</groupId>
     <artifactId>mjson</artifactId>
     <version>1.2</version>
 </dependency>
-}}}
