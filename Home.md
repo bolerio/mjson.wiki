@@ -1,1 +1,1 @@
-Welcome to the mjson wiki!
+* [[Use mJson With Maven]]
