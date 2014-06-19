@@ -33,6 +33,10 @@ Json O = Json.object().set("item", "Kindle").set("price", 79);
 O = Json.object("item", "Kindle", "price", 79);
 ```
 
+Finally, let's not forget that you can create a `Json` by parsing a string:
+```
+Json j = Json.read("[4,5,{}, true]"); // j.at(1) == 5;
+```
 ### Examining Json Entities
 
 When you have a `Json` entity, you can obtain its value by calling its `getValue()` method which will return the underlying Java object. 
