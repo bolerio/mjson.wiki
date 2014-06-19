@@ -2,7 +2,9 @@ The APIs is really concise to use, but sometimes conciseness needs a bit of upfr
 
 ### Basics
 
-Every type of entity is represent as a Json instance. Internal representations are private, so you only work 
+Every type of entity is represented as a `Json` instance. Internal representations are private, so you only work with that class. 
+
+Every method that is a mutating operation on the `Json` instance returns the instance itself so that method chaining is possible.
 
 ### Creating Json Entities
 
@@ -14,6 +16,22 @@ Json j = Json.make(anything);
 to convert it to a `Json` object. Naturally, collections and arrays translate to JSON arrays while maps translate to JSON objects. Consequently, members of the collection or array that you are trying to convert must be convertible as well and maps' keys must by of type string since they are to become property names. Having recognizable types is the only constraint. Otherwise you can arbitrarily nest collections within maps within array and what not.
 
 Converting Java values to Json entities is done by an instance of `Json.Factory`. The paragraph above states what the default such factory supports. In particular, the default factory does **not** support Java beans. If you want that, you have to use a custom factory as explain later.
+
+For any of the primitive types, you have to use the `Json.make` method. For the null entity, you can call `Json.nil()` which will give the **singleton** JSON null representation. You can also construct empty objects and array and populate them with API calls, e.g.:
+```
+// create an array and add 2 elements to it
+Json A = Json.array().add("first element").add("second element");
+// another way to create the same array using varargs
+A = Json.array("first element", "second element");
+
+// create an object and set two properties to it
+Json O = Json.object().set("item", "Kindle").set("price", 79);
+// another way to create the same object using varargs
+// note that this method expects an even number of arguments with each 
+// even-numbered position being a string, the property name, followed
+// by value
+O = Json.object("item", "Kindle", "price", 79);
+```
 
 ### Examining Json Entities
 
@@ -36,7 +54,7 @@ if (j.isArray())
 }
 ```
 
-If you want to traverse all elements of an array, you can obtain a view (a clone of the underlying object) with the `asList()` method. To avoid cloning and access the underlying implementation itself, use `asJsonList()` instead. Similarly for objects, `asMap()` will clone and return the underlying map while `asJsonMap()` will return it without cloning. Consequently manipulating the structures returned by `asJsonList()` or `asJsonMap()` will be reflected in the enclosing `Json` instances.
+If you want to traverse all elements of an array, you can obtain a view (a clone of the underlying object) with the `asList()` method. To avoid cloning and access the underlying implementation itself, use `asJsonList()` instead. Similarly for objects, `asMap()` will clone and return the underlying map while `asJsonMap()` will return it without cloning. Consequently manipulating the structures returned by `asJsonList()` or `asJsonMap()` will be reflected in the enclosing `Json` instances. If the entity is accessed from multiple threads and potentially modified, then cloning is advised to avoid the dreaded ConcurrentModificationException.
 
 Arrays and objects have some extra methods to examine their members. You can test the value of an array element or an object property with the `is(...)` method:
 
@@ -61,6 +79,20 @@ if (O.has("customer")) // does the Json object O contain a property name "custom
 }
 ```
 ### Navigating Json Structures
+
+Navigating is done with `Json.at` method, which is overloaded for array and objects:
+```
+// get the 11th integer of a Json array
+A.at(10).asInteger(); 
+// get the first elements of the list of items of 
+// the order property of a Json object
+O.at("order").at("items").at(0); 
+```
+For convenience, each Json entity that is a member of an array or the property of an object holds a reference to said array or object. That reference is accessible with the `Json.up` method. So for example we have that:
+```
+if (O == O.at("order").at("items").at(0).up().up().up())
+   // this is true!
+```
 
 ### Modifying Json Structures
 
