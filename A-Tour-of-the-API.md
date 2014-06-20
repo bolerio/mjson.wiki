@@ -58,6 +58,26 @@ if (j.isArray())
 }
 ```
 
+Examining the elements of arrays and objects is done with the `at` method which is overloaded to take either an array index or a property name:
+```
+A.at(3); // get the 4th element of an array
+O.at("customer"); // get the 'customer' property of an object
+A.at(2).at("name").asString(); // get the name as a Java string of the 3d element of an array
+```
+If an array index is out of bounds, you'd simply get an IndexOutOfBounds exception. If a property doesn't exist, you'd get a Java null reference value (not a `Json.nil`). Therefore, a null reliably indicates the absence of a property while a `Json.nil` represents the JSON null value. There is a convenient variant of the object `at` method that lets you set a property with a default value:
+```
+O.at("customer", Json.object()); // get the customer property, setting it to the empty object if it doesn't exist
+```
+As another example, say you want to return the *name* property of an object that may very well not have a name. You want to return the empty string if the object doesn't have a *name* property. The usual logic would be:
+```
+return O.has("name") ? O.at("name").asString() : "";
+```
+But you could also say:
+```
+return O.at("name", "").asString();
+```
+Note that this variant of `at` changes the object. It doesn't simply return a default value on a missing property, it actually sets that default value. Yes, that's a bit controversial as a design choice, but that's what it is.
+
 If you want to traverse all elements of an array, you can obtain a view (a clone of the underlying object) with the `asList()` method. To avoid cloning and access the underlying implementation itself, use `asJsonList()` instead. Similarly for objects, `asMap()` will clone and return the underlying map while `asJsonMap()` will return it without cloning. Consequently manipulating the structures returned by `asJsonList()` or `asJsonMap()` will be reflected in the enclosing `Json` instances. If the entity is accessed from multiple threads and potentially modified, then cloning is advised to avoid the dreaded ConcurrentModificationException.
 
 Arrays and objects have some extra methods to examine their members. You can test the value of an array element or an object property with the `is(...)` method:
@@ -100,4 +120,21 @@ if (O == O.at("order").at("items").at(0).up().up().up())
 
 ### Modifying Json Structures
 
+Modifying a primitive `Json` is not permitted: booleans, numbers and string are immutable. 
+
+Modifying an object is done mainly with the `set` and `delAt`. And we already the version of `at` that creates a default property. The `set` method sets a property, overwriting any previous value while `delAt` removes a property:
+```
+O.set("name", "Ronaldo").set("address", Json.object("street", "22 Acacia avenue")); // set a bunch of properties
+O.delAt("address").set("name", "Ronaldhinio"); // remove the address property and change the name
+``` 
+Sometimes it's useful to delete a property and do something with the value afterwards. For that, there is the method `atDel` which first obtains the property value and then deletes it:
+```
+O.atDel("address").at("street"); // remove the address and get the street portion from it
+```
+For arrays, there is a different set of methods: `add` to 
 ### Customization 
+
+You can customize the implementation of primitives for example to provide mutability. It's hard to imagine a use case for this. Or you could customize the implementation of the string primitive to make the equals comparison case insensitive - this is an easier use case to imagine.
+
+You could customize the implementation of objects or arrays for optimization purposes for example, or to provide some synchronization for multi-threaded applications (i.e. use a `ConcurrentHashMap` instead of a plain `HashMap`).
+
