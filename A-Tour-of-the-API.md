@@ -8,7 +8,7 @@ Every method that is a mutating operation on the `Json` instance returns the ins
 
 ### Creating Json Entities
 
-To create a `Json` entity, you need a value. The types of values supported are: `null, java.lang.Boolean, java.lang.Number, java.lang.String, java.util.Collection, java.util.Map` and Java arrays. If you have any of those types of values you can call
+To create a `Json` entity, you need a value. The types of values supported by default are: `null, java.lang.Boolean, java.lang.Number, java.lang.String, java.util.Collection, java.util.Map` and Java arrays. If you have any of those types of values you can call
 ```
 Object anything = ...
 Json j = Json.make(anything);
@@ -122,7 +122,7 @@ if (O == O.at("order").at("items").at(0).up().up().up())
 
 Modifying a primitive `Json` is not permitted: booleans, numbers and string are immutable. 
 
-Modifying an object is done mainly with the `set` and `delAt`. And we already the version of `at` that creates a default property. The `set` method sets a property, overwriting any previous value while `delAt` removes a property:
+Modifying an object is done mainly with the `set` and `delAt`, where `set` serves both an add and update function. And we already saw the version of `at` that creates a default property. The `set` method sets a property, adding a new one or overwriting any previous value. Unsurprisingly, `delAt` removes a property:
 ```
 O.set("name", "Ronaldo").set("address", Json.object("street", "22 Acacia avenue")); // set a bunch of properties
 O.delAt("address").set("name", "Ronaldhinio"); // remove the address property and change the name
@@ -131,7 +131,33 @@ Sometimes it's useful to delete a property and do something with the value after
 ```
 O.atDel("address").at("street"); // remove the address and get the street portion from it
 ```
-For arrays, there is a different set of methods: `add` to 
+For arrays, there is a slightly different set of methods: `add` to append to the array and `remove` to remove an element by value. You can also use with `delAt` and `atDel` with an integer argument to delete elements at a particular index rather than by value. Some example:
+```
+Json A = Json.array(1,2,3,4,5);
+A.delAt(3).equals(Json.array(1,2,3,5)); // returns true
+A.atDel(2).equals(3); // returns true
+A.add(6).remove(1).equals(Json.array(2,5,6)); // returns true
+```
+Finally, we have two extra utility methods: `with` and `dup`. The `with` method will merge one object into another or append an array to another array. The `dup` method will clone any `Json` entity:
+```
+Json O1 = Json.object("name", "Tom", "age", 35);
+
+// let's clone that object
+Json aclone = O1.dup();
+aclone != O1 && aclone.equals(O1); // returns true
+
+Json O2 = Json.object("family", "Brown", "address", "22 Acacia avenue, Middle Earth");
+// merge O2 into O1 to obtain
+// {"name" : "Tom", "age": 35,"family" : "Brown", "address" : "22 Acacia avenue, Middle Earth"}
+// to avoid modify O1, we first clone it
+O1.dup().with(O2); 
+
+Json A1 = Json.array(1,2,3);
+Json A2 = Json.array(3,2,1);
+// merge A2 to A1, so A1 becomes [1,2,3,3,2,1]
+// here A1 is modified since we didn't clone it before the append
+A1.with(A2);
+``` 
 ### Customization 
 
 You can customize the implementation of primitives for example to provide mutability. It's hard to imagine a use case for this. Or you could customize the implementation of the string primitive to make the equals comparison case insensitive - this is an easier use case to imagine.
