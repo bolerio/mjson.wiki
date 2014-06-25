@@ -158,9 +158,34 @@ Json A2 = Json.array(3,2,1);
 // here A1 is modified since we didn't clone it before the append
 A1.with(A2);
 ``` 
+### Parent-Child Relationships
+Json arrays and objects contain other JSON elements. One of the goal of this library was to support quick and easy navigation within a structure. Hence we provide a `Json.up` method to jump from an element of an array or a property value up to the enclosing array or object. This means, we store a reference to the enclosing entity in every Json. Consequently, every Json can only belong to one parent so that the 'up' method knows what to return. This is problematic since it is not uncommon for containers to share members. The API currently changes the parent of an entity every time you set that entity as an object property or add it to an array. Thus if you have:
+```
+Json hector = Json.object("name", "Hector", "age", 12);
+Json mila = Json.object("name", "Mila", "age", 11);
+Json team_1 = Json.array(hector, mila);
+Json children = Json.object().set("son", "hector");
+// Here hector has changed its enclosing Json to the 'children' while mila remains with the
+// same enclosing team_1.
+hector.up() == children && mila.up() == team_1; // true
+
+// yet, hector is still a member of team_1
+team_1.at(0) == hector; // true
+```
+So the 'up' method will return the last structure to which an entity was added.
+
+This is an API deficiency so far. There are several ways to go about it, but whatever choice is made, it should be something that an application can decide. So it should be a configuration option. Call it a design shortcoming. 
+
 ### Customization 
 
 You can customize the implementation of primitives for example to provide mutability. It's hard to imagine a use case for this. Or you could customize the implementation of the string primitive to make the equals comparison case insensitive - this is an easier use case to imagine.
 
 You could customize the implementation of objects or arrays for optimization purposes for example, or to provide some synchronization for multi-threaded applications (i.e. use a `ConcurrentHashMap` instead of a plain `HashMap`).
 
+Or you could customize the support Java types in the `Json.make` factory method. For example, you may want to implement mapping of JSON<->Java beans like a lot of JSON libraries do. 
+
+All the above mentioned customizations are possible by implementing the [Json.Factory](http://bolerio.github.io/mjson/apidocs/mjson/Json.Factory.html) interface. This interface determines entirely the internal representation of the JSON entities and how they are converted to/from Java. The conversion from Java to a JSON is done by the `Json.make` method which calls the currently configured factory implementation. The conversion from JSON to Java is what the `Json.getValue()` method is supposed to do. So for example, the default `getValue` for an object will return a Java map. But you could provide an implementation that returns a Java bean (or something else) being represented. Essentially, anything of interest that you'd want to customize, you can do with that factory interface. The default implementation is also publicly exposed so that you can choose to customize only certain parts of it (see Json.DefaultFactory). 
+
+Now, I mentioned the _currently configured factory_. Here is what _current_ means in this case: if there is a factory configured for the current thread, use that factory, otherwise use the global factory. So we have a global factory in static variable and thread local factory. Those two should provide enough flexibility if you have different use cases or if you have to deal with libraries that have incompatible requirements when it comes to JSON handling. 
+
+To set the global factory, use `Json.setGlobalFactory` and to set the thread local factory, use the `Json.attachFactory` factory. To reset the thread local factory to null, use the `Json.dettachFactory` method (that could go in a finally block). 
