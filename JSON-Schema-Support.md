@@ -9,3 +9,9 @@ Json.Schema schema = Json.schema(Json.object("type", "object", "required", Json.
 // A schema from a remote URI
 Json.Schema schema = Json.schema(new URI("http://mycompany.org/schemas/mydata.json"));
 ```
+
+Here are some resources for learning about JSON Schema:
+
+* http://json-schema.org - the official website with the specification documents.
+* http://spacetelescope.github.io/understanding-json-schema/ - online book, tutorial (Python/Ruby based)
+* http://www.jsonschema.net/ - a little tool to generate JSON schemas from document samples
