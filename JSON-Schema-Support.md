@@ -13,5 +13,7 @@ Json.Schema schema = Json.schema(new URI("http://mycompany.org/schemas/mydata.js
 Here are some resources for learning about JSON Schema:
 
 * http://json-schema.org - the official website with the specification documents.
+* http://jsonary.com/documentation/json-schema/ - a very well-written tutorial covering the whole standard
 * http://spacetelescope.github.io/understanding-json-schema/ - online book, tutorial (Python/Ruby based)
 * http://www.jsonschema.net/ - a little tool to generate JSON schemas from document samples
+* https://groups.google.com/forum/#!forum/json-schema - google group around the JSON Schema standard
