@@ -189,3 +189,17 @@ All the above mentioned customizations are possible by implementing the [Json.Fa
 Now, I mentioned the _currently configured factory_. Here is what _current_ means in this case: if there is a factory configured for the current thread, use that factory, otherwise use the global factory. So we have a global factory in static variable and thread local factory. Those two should provide enough flexibility if you have different use cases or if you have to deal with libraries that have incompatible requirements when it comes to JSON handling. 
 
 To set the global factory, use `Json.setGlobalFactory` and to set the thread local factory, use the `Json.attachFactory` factory. To reset the thread local factory to null, use the `Json.dettachFactory` method (that could go in a finally block). 
+
+### Validating With JSON Schema
+
+
+You can write JSON schemas and use mJson to validate JSON documents with them. The schemas can be constructed as `Json` objects or by stored externally and accessible over the internet. Here is a quick example:
+
+```
+// A simple schema that accepts only JSON objects with a mandatory property 'id'.
+Json.Schema schema = Json.schema(Json.object("type", "object", "required", Json.array("id")));
+schema.validate(Json.object("id", 666, "name", "Britlan")); // true
+schema.validate(Json.object("ID", 666, "name", "Britlan")); // false
+```
+
+For more see [[JSON Schema Support]]
