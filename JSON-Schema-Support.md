@@ -17,6 +17,7 @@ Here are some resources for learning about JSON Schema:
 * http://json-schema.org - the official website with the specification documents.
 * http://orderly-json.org/ - Orderly is a textual format for describing JSON. Orderly can be compiled into JSONSchema. It is designed to be easy to read and write.
 * http://jsonary.com/documentation/json-schema/ - a very well-written tutorial covering the whole standard
+* https://json-schema-validator.herokuapp.com/ - simple online tool for immediate JSON schema validation, useful during schema development.
 * http://spacetelescope.github.io/understanding-json-schema/ - online book, tutorial (Python/Ruby based)
 * http://www.jsonschema.net/ - a little tool to generate JSON schemas from document samples
 * https://groups.google.com/forum/#!forum/json-schema - google group around the JSON Schema standard
