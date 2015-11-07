@@ -1,0 +1,1 @@
+* Json class now java.io.Serializable so that application relying on Java serialization don't hit a wall trying to use Json within a serializable class.
