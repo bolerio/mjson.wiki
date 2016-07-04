@@ -1,2 +1,1 @@
-* [[Using mJson With Maven]]
-* [[A Tour of the API]]
+Look at the TOC panel on the right for available topics!
