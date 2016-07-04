@@ -1,1 +1,1 @@
-Look at the TOC panel on the right for available topics!
+Look at the page list on the right for available topics!
