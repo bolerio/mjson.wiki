@@ -1,0 +1,2 @@
+- JsonPath implementation via Jayway in mjson-ext project (thanks Matt P!)
+- Json class implements Iterable to iterate over arrays, object values and the scalar values as well.
