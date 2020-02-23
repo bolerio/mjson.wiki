@@ -1,4 +1,4 @@
-The `Json.with` method allows you to copy over the content of its argument into `this` element. Type must must: you can merge an object with an object or an array with an array. 
+The `Json.with` method allows you to copy over the content of its argument into `this` element. Types must match: you can merge an object with an object or an array with an array. 
 
 By default, the method does the simplest thing - if the element is a JSON object, it does a copy of all properties and if it is an array, it just appends all the elements of its argument. So, if we have:
 
